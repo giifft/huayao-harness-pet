@@ -19,11 +19,11 @@ public sealed record PetStatus(PetPhase Phase, string Detail, long Activity = 0)
 
     public string Label => Phase switch
     {
-        PetPhase.Offline => $"Harness · {Detail}",
+        PetPhase.Offline => $"DeepSeek Harness · {Detail}",
         PetPhase.Idle => string.IsNullOrEmpty(Detail) ? "空闲" : $"空闲 · {Detail}",
         PetPhase.Thinking => string.IsNullOrEmpty(Detail) ? "思考中" : $"思考中 · {Detail}",
         PetPhase.Working => $"干活中 · {Detail}",
-        PetPhase.Waiting => WaitKind == HarnessWaitKind.Question ? "待回答 · 请回 Harness 回复" : "待确认 · 请回 Harness 确认",
+        PetPhase.Waiting => WaitKind == HarnessWaitKind.Question ? "待回答 · 请回 DeepSeek Harness 回复" : "待确认 · 请回 DeepSeek Harness 确认",
         PetPhase.Done => "完成 · 刚忙完一轮",
         PetPhase.Cancelled => "已中止",
         PetPhase.Error => "出错 · 本轮遇到问题",

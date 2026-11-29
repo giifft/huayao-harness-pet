@@ -27,7 +27,7 @@ swiftc -O -parse-as-library \
   -o "$MACOS/HuaYaoPet" \
   "$ROOT"/Sources/HuaYaoPet/*.swift
 
-echo "==> 编译 Harness 解压组件"
+echo "==> 编译 DeepSeek Harness 解压组件"
 ZSTD_SOURCE_DIR="${ZSTD_SOURCE_DIR:-}"
 if [ -z "$ZSTD_SOURCE_DIR" ]; then
   ZSTD_ARCHIVE="$STAGING/zstd.tar.gz"
@@ -62,8 +62,8 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
   <key>CFBundleName</key>              <string>花妖桌宠</string>
   <key>CFBundleDisplayName</key>       <string>花妖桌宠</string>
   <key>CFBundleIdentifier</key>        <string>local.huayao.desktoppet</string>
-  <key>CFBundleVersion</key>           <string>1.3.3</string>
-  <key>CFBundleShortVersionString</key><string>1.3.3</string>
+  <key>CFBundleVersion</key>           <string>1.3.4</string>
+  <key>CFBundleShortVersionString</key><string>1.3.4</string>
   <key>CFBundleExecutable</key>        <string>HuaYaoPet</string>
   <key>CFBundlePackageType</key>       <string>APPL</string>
   <key>LSMinimumSystemVersion</key>    <string>13.0</string>

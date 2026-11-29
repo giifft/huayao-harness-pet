@@ -87,7 +87,7 @@ try
     HarnessUsageChecks.Run();
     CompanionHookChecks.Run(root, now);
     if (args.Length == 1 && new HarnessReader(args[0]).Refresh(DateTimeOffset.UtcNow).Phase == PetPhase.Offline)
-        throw new Exception("The installed Harness session could not be read.");
+        throw new Exception("The installed DeepSeek Harness session could not be read.");
 }
 finally
 {

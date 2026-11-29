@@ -1,4 +1,4 @@
-"""Verify the approved portrait files, the native bundle, and Harness encoding."""
+"""Verify the approved portrait files, the native bundle, and DeepSeek Harness encoding."""
 
 import argparse
 import base64
@@ -66,14 +66,14 @@ def check_harness(path, manifest):
             with Image.open(SOURCE / filename) as png:
                 expected = visible_bounds(png.convert('RGBA').resize(size, Image.Resampling.LANCZOS), threshold)
             require(bounds == expected, f'{pose["id"]}: web silhouette moved, resized or was cropped')
-    print(f'{path}: all 38 Harness canvases and alpha bounds passed')
+    print(f'{path}: all 38 DeepSeek Harness canvases and alpha bounds passed')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--native', type=Path, action='append', default=[],
                         help='Pets directory inside a built app or Windows publish output')
-    parser.add_argument('--harness', type=Path, help='generated Harness portraits JSON')
+    parser.add_argument('--harness', type=Path, help='generated DeepSeek Harness portraits JSON')
     args = parser.parse_args()
     manifest = json.loads((SOURCE / 'portrait-layout.json').read_text(encoding='utf-8'))
     require((manifest['canvas_px'], manifest['anchor_px'], manifest['alpha_threshold_for_anchor'])

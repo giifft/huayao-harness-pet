@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - name: Exercise Harness readers and companion hooks
+      - name: Exercise DeepSeek Harness readers and companion hooks
         run: dotnet run --project WindowsPet/ReaderSmoke -c Release
       - name: Exercise WPF portrait switching at three zoom levels
         env:

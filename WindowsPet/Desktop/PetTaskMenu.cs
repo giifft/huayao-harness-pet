@@ -120,7 +120,7 @@ internal sealed partial class PetWindow
         }
         else if (status.Phase == PetPhase.Done)
         {
-            // Harness replaces this fallback with a billed amount once its usage pipeline publishes settlement.
+            // DeepSeek Harness replaces this fallback with a billed amount once its usage pipeline publishes settlement.
             var line = ActiveMode.Id == "duo" ? "这一轮忙完了，咱们递杯茶去？" : "这一轮忙完了，且歇片刻。";
             ShowCustomBubble(BubbleEvent.Cost, fallback: $"{task.Platform} · {line}");
             AnimateResponse(11);

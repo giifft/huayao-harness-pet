@@ -2,7 +2,7 @@
 set -euo pipefail
 
 plugin="$(cd "$(dirname "$0")/.." && pwd)"
-release="${1:-$plugin/../Harness 插件发布包}"
+release="${1:-$plugin/../DeepSeek Harness 插件发布包}"
 mkdir -p "$release"
 release="$(cd "$release" && pwd)"
 package="$(mktemp -d "${TMPDIR:-/tmp}/huayao-harness-package.XXXXXX")"

@@ -200,7 +200,7 @@ internal sealed class HarnessUsageFold(string sessionId, HarnessPricing? pricing
         if (!turn.MessageIds.Add(marker)) return;
         turn.Models.Add(model);
 
-        // Harness excludes cache reads and writes from input and includes reasoning in output.
+        // DeepSeek Harness excludes cache reads and writes from input and includes reasoning in output.
         var cost = pricing?.Cost(model, provider, time, cached.Value, input.Value + cacheWrite.Value, output.Value);
         var day = HarnessPricing.Day(time);
         turn.UsageByDay[day] = turn.UsageByDay.GetValueOrDefault(day).Add(

@@ -66,8 +66,6 @@ enum AgentPlatform: String, CaseIterable {
         case .doubao: return "豆包"
         }
     }
-
-    var shortName: String { self == .harness ? "Harness" : name }
 }
 
 struct AgentActivity: Equatable {
@@ -82,7 +80,7 @@ struct AgentActivity: Equatable {
     var id: ID { ID(platform: platform, session: status.sessionID) }
 
     var displayName: String {
-        var parts = [platform.shortName]
+        var parts = [platform.name]
         if !status.projectName.isEmpty { parts.append(status.projectName) }
         if let id = status.sessionID {
             parts.append(status.sessionTitle.isEmpty ? "会话 \(id.prefix(8))" : status.sessionTitle)

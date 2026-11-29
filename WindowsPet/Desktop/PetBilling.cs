@@ -244,7 +244,7 @@ internal sealed class PetBilling : IDisposable
     private void ConfigureCredential()
     {
         var input = new PasswordBox();
-        var body = DialogBody("API 密钥存入本机凭据管理器，查询时仅发往 api.deepseek.com。照常使用 Harness 不需要填写密钥。");
+        var body = DialogBody("API 密钥存入本机凭据管理器，查询时仅发往 api.deepseek.com。照常使用 DeepSeek Harness 不需要填写密钥。");
         AddField(body, "DeepSeek API 密钥", input);
         var choice = ShowDialog("DeepSeek 余额查询", body, "保存并查询", "移除密钥");
         if (choice is null) return;
@@ -356,7 +356,7 @@ internal sealed class PetBilling : IDisposable
         var lines = new List<string> { $"DeepSeek 余额  {balance}　今日已观测消费  {observed}" };
         if (usage is not null)
         {
-            lines.Add($"今日 Harness 已观测 {usage.TodayRoundCount} 轮 · {usage.TodayTokens} tokens · 已有单价约 ¥{Format(usage.TodayKnownCost)}");
+            lines.Add($"今日 DeepSeek Harness 已观测 {usage.TodayRoundCount} 轮 · {usage.TodayTokens} tokens · 已有单价约 ¥{Format(usage.TodayKnownCost)}");
             if (usage.TodayUnpricedRoundCount > 0) lines.Add($"{usage.TodayUnpricedRoundCount} 轮包含尚无适用单价的用量。");
             if (usage.LatestRound is { } round)
             {
@@ -369,7 +369,7 @@ internal sealed class PetBilling : IDisposable
             lines.Add($"DeepSeek {period}{countdown}（北京时间）");
             if (usage.ScanPending) lines.Add("尚有会话待汇总。");
         }
-        else lines.Add("今日 Harness 用量  —");
+        else lines.Add("今日 DeepSeek Harness 用量  —");
         lines.Add(string.IsNullOrEmpty(status) ? (key is null ? "添加密钥后每 60 秒刷新；点击立绘可手动查询。" : "等待余额查询。") : status);
         overview.Text = string.Join(Environment.NewLine, lines);
         var rows = new List<string> { "DeepSeek 余额观测（北京时间）" };
@@ -388,7 +388,7 @@ internal sealed class PetBilling : IDisposable
         if (usage is not null && usage.History.Any())
         {
             rows.Add("");
-            rows.Add("Harness 本地用量估算");
+            rows.Add("DeepSeek Harness 本地用量估算");
             rows.AddRange(usage.History.Select(item =>
                 $"{item.Day}  {item.RoundCount} 轮  {item.Tokens} tokens  约 ¥{Format(item.KnownCost)}" +
                 (item.UnpricedRoundCount == 0 ? "" : $"  · {item.UnpricedRoundCount} 轮单价未知")));

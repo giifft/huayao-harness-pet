@@ -37,7 +37,7 @@ struct HarnessUsageSmoke {
         precondition(weekend?.pricingPeriod == .offPeak && weekend?.nextPricingChange == date("2026-11-30T09:00:00+08:00"))
         let holiday = reader.refresh(now: date("2027-06-09T10:00:00+08:00")).harnessUsage
         precondition(holiday?.pricingPeriod == .offPeak && holiday?.nextPricingChange == date("2027-06-10T09:00:00+08:00"))
-        print("PASS Harness usage, duplicate and delegated sessions, restart, partial file, question, and peak calendar")
+        print("PASS DeepSeek Harness usage, duplicate and delegated sessions, restart, partial file, question, and peak calendar")
     }
 
     private static func check(_ status: AgentStatus, now: Date, pending: Bool = false) {

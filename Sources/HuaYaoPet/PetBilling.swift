@@ -226,7 +226,7 @@ final class PetBilling {
     @objc private func configureCredential() {
         let alert = NSAlert()
         alert.messageText = "DeepSeek 余额查询"
-        alert.informativeText = "API 密钥存入本机钥匙串，查询时仅发往 api.deepseek.com。照常使用 Harness 不需要填写密钥。"
+        alert.informativeText = "API 密钥存入本机钥匙串，查询时仅发往 api.deepseek.com。照常使用 DeepSeek Harness 不需要填写密钥。"
         let field = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 330, height: 25))
         field.placeholderString = "输入 DeepSeek API 密钥"
         alert.accessoryView = field
@@ -394,7 +394,7 @@ final class PetBilling {
         } ?? "—"
         var lines = ["DeepSeek 余额  \(balance)　今日已观测消费  \(observed)"]
         if let usage {
-            lines.append("今日 Harness 已观测 \(usage.todayRoundCount) 轮 · \(usage.todayTokens) tokens · 已有单价约 ¥\(format(usage.todayKnownCost))")
+            lines.append("今日 DeepSeek Harness 已观测 \(usage.todayRoundCount) 轮 · \(usage.todayTokens) tokens · 已有单价约 ¥\(format(usage.todayKnownCost))")
             if usage.todayUnpricedRoundCount > 0 { lines.append("\(usage.todayUnpricedRoundCount) 轮包含尚无适用单价的用量。") }
             if let round = usage.latestRound {
                 let cost = round.estimatedCost.map { "约 ¥\(format($0))" } ?? "缺少适用单价"
@@ -404,7 +404,7 @@ final class PetBilling {
             lines.append("DeepSeek \(usage.pricingPeriod.label)\(countdown)（北京时间）")
             if usage.scanPending { lines.append("尚有会话待汇总。") }
         } else {
-            lines.append("今日 Harness 用量  —")
+            lines.append("今日 DeepSeek Harness 用量  —")
         }
         lines.append(status.isEmpty ? (credential == nil ? "添加密钥后每 60 秒刷新；点击立绘可手动查询。" : "等待余额查询。") : status)
         overview.stringValue = lines.joined(separator: "\n")
@@ -423,7 +423,7 @@ final class PetBilling {
         }
         if rows.count == 1 { rows.append("连接 DeepSeek 后显示余额观测账本。") }
         if let usage, !usage.history.isEmpty {
-            rows += ["", "Harness 本地用量估算"]
+            rows += ["", "DeepSeek Harness 本地用量估算"]
             rows += usage.history.map {
                 "\($0.day)  \($0.roundCount) 轮  \($0.tokens) tokens  约 ¥\(format($0.knownCost))" +
                     ($0.unpricedRoundCount == 0 ? "" : "  · \($0.unpricedRoundCount) 轮单价未知")

@@ -262,7 +262,7 @@
   .huayao-desktop__petals { display: none; }
 }
 
-/* 跟随 Harness 明暗主题。 */
+/* 跟随 DeepSeek Harness 明暗主题。 */
 body[data-ds-dark-theme] .huayao-desktop {
   --hy-paper: #322428;
   --hy-ink: #f3e5d7;

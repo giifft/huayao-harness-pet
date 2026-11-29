@@ -1,4 +1,4 @@
-// Run with Playwright CLI against an isolated Harness web profile with the built plugin installed.
+// Run with Playwright CLI against an isolated DeepSeek Harness web profile with the built plugin installed.
 async (page) => {
   const pet = page.getByRole('complementary', { name: '花妖桌宠' })
   const stage = pet.locator('.huayao-desktop__stage')

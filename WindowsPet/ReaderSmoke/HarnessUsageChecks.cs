@@ -34,7 +34,7 @@ internal static class HarnessUsageChecks
             var holiday = new HarnessReader(root).Refresh(DateTimeOffset.Parse("2027-06-09T10:00:00+08:00"));
             Check(holiday.Usage?.PricingPeriod == HarnessPricingPeriod.OffPeak
                 && holiday.Usage?.NextPricingChange == DateTimeOffset.Parse("2027-06-10T09:00:00+08:00"), "2027 holiday countdown");
-            Console.WriteLine("PASS Harness usage, duplicate and delegated sessions, restart, partial file, question, and peak calendar");
+            Console.WriteLine("PASS DeepSeek Harness usage, duplicate and delegated sessions, restart, partial file, question, and peak calendar");
         }
         finally
         {

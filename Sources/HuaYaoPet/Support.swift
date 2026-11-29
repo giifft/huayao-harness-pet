@@ -119,7 +119,7 @@ enum Prefs {
             if let values = d.stringArray(forKey: "linkedPlatforms") {
                 return Set(values.compactMap(AgentPlatform.init(rawValue:)))
             }
-            // Carry forward the old Harness switch, including the standalone mode.
+            // Carry forward the old DeepSeek Harness switch, including the standalone mode.
             return (d.object(forKey: "dshLink") as? Bool ?? true)
                 ? standardLinkedPlatforms : []
         }

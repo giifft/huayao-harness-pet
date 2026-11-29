@@ -198,7 +198,7 @@ struct HarnessUsageFold {
         var turn = turns.removeValue(forKey: turnID) ?? Turn()
         if turn.messageIDs.insert(messageID).inserted {
             turn.models.insert(model)
-            // Harness excludes cache reads and writes from input and includes reasoning in output.
+            // DeepSeek Harness excludes cache reads and writes from input and includes reasoning in output.
             let cost = pricing?.cost(model: model, provider: provider, at: time, cached: cached,
                                      input: input + cacheWrite, output: output)
             turn.usageByDay[HarnessPricing.day(time), default: HarnessUsageSlice()]

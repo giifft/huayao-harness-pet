@@ -442,7 +442,7 @@ final class PetController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if !activeCounts.isEmpty {
             summary = activeCounts
         } else if let selected {
-            summary = "\(selected.platform.shortName) · \(selected.status.state.title)"
+            summary = "\(selected.platform.name) · \(selected.status.state.title)"
         } else {
             if platforms.isEmpty { summary = "AI 联动已关闭" }
             else { summary = cutoff == nil ? "AI 联动 · 等待会话" : "等待新任务活动" }
