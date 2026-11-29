@@ -15,6 +15,7 @@ public sealed record PetStatus(PetPhase Phase, string Detail, long Activity = 0)
     public string? SessionId { get; init; }
     public string? SessionTitle { get; init; }
     public string? ProjectName { get; init; }
+    public DoubaoReply? DoubaoReply { get; init; }
     public bool Busy => Phase is PetPhase.Thinking or PetPhase.Working or PetPhase.Waiting;
 
     public string Label => Phase switch

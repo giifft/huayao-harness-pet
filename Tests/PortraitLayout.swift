@@ -45,6 +45,13 @@ enum PortraitLayout {
                 precondition(scene.desiredSize() == windowSize && scene.poseFrame == expected,
                              "\(pose.id) feedback changed the stage at \(scale)")
                 assertOverlays(scene, feedback, manifest, shortLine, longLine, artwork, petals, bubble)
+                scene.activity = .working
+                scene.showManualPose(pose)
+                scene.activity = .working
+                precondition(scene.renderedPose?.id == pose.id, "A status refresh masked the selected portrait")
+                assertOverlays(scene, pose, manifest, shortLine, longLine, artwork, petals, bubble)
+                scene.activity = .waiting
+                precondition(scene.renderedPose?.id == feedback.id, "A new state did not restore automatic portraits")
             }
         }
         print("All 38 macOS poses retain a fixed stage and balanced bubble and petal geometry at three zoom levels.")

@@ -30,8 +30,13 @@ final class PetSceneView: NSView {
     var pose: PetPose? { didSet { needsDisplay = true } }
     var feedbackPose: PetPose? { didSet { needsDisplay = true } }
     var mirrored = false { didSet { needsDisplay = true } }
-    var activity: AgentState = .idle
+    var activity: AgentState = .idle {
+        didSet {
+            if activity != oldValue { resumeStatusPoses() }
+        }
+    }
     var lowBalance = false
+    private var showsManualPose = false
 
     // 显示参数
     var portraitSide: CGFloat = 300
@@ -51,7 +56,17 @@ final class PetSceneView: NSView {
 
     // MARK: 布局
 
-    private var renderedPose: PetPose? { feedbackPose ?? pose }
+    var renderedPose: PetPose? { showsManualPose ? pose : feedbackPose ?? pose }
+
+    func showManualPose(_ pose: PetPose?) {
+        showsManualPose = true
+        self.pose = pose
+    }
+
+    func resumeStatusPoses() {
+        showsManualPose = false
+        needsDisplay = true
+    }
 
     private var restingPoseFrame: NSRect {
         NSRect(x: (bounds.width - portraitSide) / 2,

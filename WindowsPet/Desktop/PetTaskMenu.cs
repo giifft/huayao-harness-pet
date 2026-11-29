@@ -17,6 +17,17 @@ internal sealed partial class PetWindow
     private IReadOnlyList<PetTask> companionTasks = [];
     private PetStatus? harnessStatus;
 
+    private void RestoreRecentDoubaoReplies()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var cutoff = Math.Max(prefs.TasksClearedAt, now.AddMinutes(-30).ToUnixTimeMilliseconds());
+        foreach (var reply in prefs.RecentDoubaoReplies.Where(reply => reply.ActivityAt > cutoff &&
+                     reply.ActivityAt <= now.ToUnixTimeMilliseconds()).OrderByDescending(reply => reply.ActivityAt).Take(32))
+        {
+            recentTasks.Add(ChatActivityReader.HistoricalTask(reply));
+        }
+    }
+
     private bool PlatformEnabled(string platform) => platform switch
     {
         HarnessPlatform => prefs.Link,
@@ -24,7 +35,10 @@ internal sealed partial class PetWindow
         "WorkBuddy" => prefs.WorkBuddyLink,
         "TRAE" => prefs.TraeLink,
         "Antigravity" => prefs.AntigravityLink,
-        "豆包" => prefs.DoubaoLink,
+        ChatActivityReader.Doubao => prefs.DoubaoLink,
+        ChatActivityReader.DeepSeekWeb => prefs.DeepSeekWebLink,
+        ChatActivityReader.ChatGPTWeb => prefs.ChatGPTWebLink,
+        ChatActivityReader.GeminiWeb => prefs.GeminiWebLink,
         _ => false,
     };
 
@@ -50,7 +64,8 @@ internal sealed partial class PetWindow
             var name = string.Join(" · ", new[] { status.ProjectName, status.SessionTitle }.Where(part => !string.IsNullOrWhiteSpace(part)));
             tasks.Add(new PetTask(HarnessPlatform, status.SessionId ?? "current", name, status));
         }
-        var visible = tasks.Where(task => !IsTaskCleared(task.Status)).ToArray();
+        var visible = tasks.Where(task => task.Status.DoubaoReply is null &&
+            task.Status.Phase != PetPhase.Offline && !IsTaskCleared(task.Status)).ToArray();
         visibleTasks = visible.OrderByDescending(task => TaskPriority(task.Status))
             .ThenByDescending(task => task.Status.Activity).ToArray();
 
@@ -64,7 +79,10 @@ internal sealed partial class PetWindow
             running > 0 ? $"{running} 项进行中" : "",
             waiting > 0 ? $"{waiting} 项待确认" : "",
         }.Where(part => part.Length > 0));
-        var label = counts.Length > 0 ? counts
+        var label = preferred is { Platform: ChatActivityReader.Doubao or ChatActivityReader.DeepSeekWeb or
+            ChatActivityReader.ChatGPTWeb or ChatActivityReader.GeminiWeb } && running == 1 && waiting == 0
+            ? $"{preferred.Platform} · 正在回话"
+            : counts.Length > 0 ? counts
             : preferred != null ? $"{preferred.Platform} · {TaskLabel(preferred)}"
             : !AnyLinkEnabled ? "AI 联动已关闭"
             : prefs.TasksClearedAt > 0 ? "等待新任务活动" : "AI 联动 · 等待会话";
@@ -72,6 +90,12 @@ internal sealed partial class PetWindow
 
         var recentCutoff = DateTimeOffset.UtcNow.AddMinutes(-30).ToUnixTimeMilliseconds();
         recentTasks.RemoveAll(task => task.Status.Activity < recentCutoff);
+        foreach (var task in tasks.Where(task => task.Status.DoubaoReply is not null &&
+                     task.Status.Activity >= recentCutoff && !IsTaskCleared(task.Status)))
+        {
+            recentTasks.RemoveAll(item => item.Status.DoubaoReply is not null && item.Id == task.Id);
+            recentTasks.Add(task);
+        }
         var transition = visibleTasks.FirstOrDefault(IsTaskNotice);
         foreach (var task in visibleTasks)
         {
@@ -91,6 +115,14 @@ internal sealed partial class PetWindow
         {
             recentTasks.Sort((a, b) => b.Status.Activity.CompareTo(a.Status.Activity));
             recentTasks.RemoveRange(64, recentTasks.Count - 64);
+        }
+
+        var replies = recentTasks.Select(task => task.Status.DoubaoReply).OfType<DoubaoReply>()
+            .OrderByDescending(reply => reply.ActivityAt).Take(32).ToList();
+        if (!replies.SequenceEqual(prefs.RecentDoubaoReplies))
+        {
+            prefs.RecentDoubaoReplies = replies;
+            prefs.Save();
         }
 
         if (notify && IsVisible && transition != null) NotifyTask(transition);
@@ -168,6 +200,7 @@ internal sealed partial class PetWindow
         clear.Click += (_, _) =>
         {
             prefs.TasksClearedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            prefs.RecentDoubaoReplies.Clear();
             prefs.Save();
             recentTasks.Clear();
             speechTimer.Stop();
@@ -178,9 +211,12 @@ internal sealed partial class PetWindow
         items.Add(clear);
     }
 
-    private static string TaskLabel(PetTask task) => task.Status.Phase == PetPhase.Waiting
-        ? task.Status.WaitKind == HarnessWaitKind.Question ? "待回答" : "待确认"
-        : task.Status.Label;
+    private static string TaskLabel(PetTask task) => task.Status.DoubaoReply?.Label ?? (task.Status.Phase switch
+    {
+        PetPhase.Offline => task.Status.Detail,
+        PetPhase.Waiting => task.Status.WaitKind == HarnessWaitKind.Question ? "待回答" : "待确认",
+        _ => task.Status.Label,
+    });
 
     private static MenuItem TaskMenuRow(PetTask task)
     {

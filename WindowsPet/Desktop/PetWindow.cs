@@ -159,6 +159,7 @@ internal sealed partial class PetWindow : Window
             SetPose();
             RestorePosition();
             RenderPetals();
+            RestoreRecentDoubaoReplies();
             SetLink();
             billing.Initialize();
             SaySomething();
@@ -198,7 +199,7 @@ internal sealed partial class PetWindow : Window
                 manualLyrics = false;
                 speechPaper.Visibility = Visibility.Collapsed;
                 prefs.Mode = mode.Id;
-                SetPose();
+                SetPose(manual: true);
                 prefs.Save();
             });
             entry.IsCheckable = true;
@@ -216,15 +217,15 @@ internal sealed partial class PetWindow : Window
                 Header = modeNow.Titles[i], IsCheckable = true, IsChecked = id == selected,
                 Icon = new Image { Width = 25, Height = 29, Source = Thumbnail(id) },
             };
-            entry.Click += (_, _) => { prefs.Poses[modeNow.Id] = id; SetPose(); prefs.Save(); };
+            entry.Click += (_, _) => { prefs.Poses[modeNow.Id] = id; SetPose(manual: true); prefs.Save(); };
             choices.Items.Add(entry);
         }
         menu.Items.Add(choices);
         Add(menu, "换一张立绘", () =>
         {
-            var options = Enumerable.Range(0, modeNow.Titles.Length).Select(i => PoseId(modeNow, i)).Where(id => id != selected).ToArray();
+            var options = Enumerable.Range(0, modeNow.Titles.Length).Select(i => PoseId(modeNow, i)).Where(id => id != shownPose).ToArray();
             prefs.Poses[modeNow.Id] = options[Random.Shared.Next(options.Length)];
-            SetPose();
+            SetPose(manual: true);
             prefs.Save();
         });
         Add(menu, "说点什么", TapPet);
@@ -283,8 +284,9 @@ internal sealed partial class PetWindow : Window
         return image;
     }
 
-    private void SetPose()
+    private void SetPose(bool manual = false)
     {
+        if (manual) manualPosePhase = CurrentPhase;
         ApplyStage();
         ResizePet(prefs.Zoom, remember: false);
     }
@@ -459,6 +461,7 @@ internal sealed partial class PetWindow : Window
 
     private void RefreshLinks()
     {
+        scanTimer.Interval = TimeSpan.FromMilliseconds(prefs.DoubaoLink ? 750 : 1000);
         if (AnyLinkEnabled) scanTimer.Start();
         else scanTimer.Stop();
         PresentTasks(notify: false);
@@ -472,7 +475,8 @@ internal sealed partial class PetWindow : Window
         var workBuddy = prefs.WorkBuddyLink;
         var trae = prefs.TraeLink;
         var antigravity = prefs.AntigravityLink;
-        var doubao = prefs.DoubaoLink ? doubaoReader : null;
+        var taskCutoff = prefs.TasksClearedAt;
+        var linkedChats = chatReaders.Where(entry => ChatLinkEnabled(entry.Key)).Select(entry => entry.Value).ToArray();
         reading = true;
         try
         {
@@ -482,7 +486,11 @@ internal sealed partial class PetWindow : Window
                 var tasks = companionReader.Refresh(now, codex, workBuddy).ToList();
                 if (trae) tasks.AddRange(hooks.Read("TRAE", now));
                 if (antigravity) tasks.AddRange(hooks.Read("Antigravity", now));
-                if (doubao?.Refresh(now) is { } chat) tasks.Add(chat);
+                foreach (var chat in linkedChats)
+                {
+                    tasks.Add(chat.Refresh(now, taskCutoff));
+                    if (chat.HistoryUpdate is { } reply) tasks.Add(ChatActivityReader.HistoricalTask(reply));
+                }
                 return (Harness: active?.Refresh(now), Tasks: tasks);
             });
             if (closing) return;

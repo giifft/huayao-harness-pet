@@ -32,6 +32,7 @@ struct AgentStatus: Equatable {
     var sessionTitle = ""
     var harnessUsage: HarnessUsageSummary?
     var waitKind: HarnessWaitKind?
+    var doubaoReply: DoubaoReply?
 
     var detailLine: String {
         switch state {
@@ -54,7 +55,19 @@ struct AgentStatus: Equatable {
 }
 
 enum AgentPlatform: String, CaseIterable {
-    case codex, harness, workBuddy, trae, antigravity, doubao
+    case codex, harness, workBuddy, trae, antigravity, doubao, deepSeekWeb, chatGPTWeb, geminiWeb
+
+    var chatProvider: ChatActivityReader.Provider? {
+        switch self {
+        case .doubao: return .doubao
+        case .deepSeekWeb: return .deepSeekWeb
+        case .chatGPTWeb: return .chatGPTWeb
+        case .geminiWeb: return .geminiWeb
+        default: return nil
+        }
+    }
+
+    var usesChatAccessibility: Bool { chatProvider != nil }
 
     var name: String {
         switch self {
@@ -63,7 +76,10 @@ enum AgentPlatform: String, CaseIterable {
         case .workBuddy: return "WorkBuddy"
         case .trae: return "TRAE"
         case .antigravity: return "Antigravity"
-        case .doubao: return "豆包"
+        case .doubao: return ChatActivityReader.Provider.doubao.displayName
+        case .deepSeekWeb: return ChatActivityReader.Provider.deepSeekWeb.displayName
+        case .chatGPTWeb: return ChatActivityReader.Provider.chatGPTWeb.displayName
+        case .geminiWeb: return ChatActivityReader.Provider.geminiWeb.displayName
         }
     }
 }
@@ -100,15 +116,37 @@ struct AgentActivity: Equatable {
     }
 }
 
+struct DoubaoReply: Codable, Equatable {
+    let activityAt: Date
+    let web: Bool
+    var id: UUID? = nil
+    var ended: Bool? = nil
+
+    var label: String { ended == true ? "回复已结束" : "观察到对话活动" }
+
+    var activity: AgentActivity {
+        AgentActivity(platform: .doubao, status: AgentStatus(state: .done,
+            lastActivity: activityAt, sessionID: id?.uuidString ?? "\(web)-\(activityAt.timeIntervalSinceReferenceDate)",
+            sessionTitle: web ? "网页对话" : "客户端对话", doubaoReply: self))
+    }
+}
+
 struct ActivityHistory {
     private let startedAt: Date
     private var previous: [AgentActivity.ID: AgentStatus] = [:]
     private(set) var clearedAt: Date?
     private(set) var recent: [AgentActivity] = []
 
-    init(startedAt: Date = Date(), clearedAt: Date? = nil) {
+    init(startedAt: Date = Date(), clearedAt: Date? = nil, savedDoubaoReplies: [DoubaoReply] = []) {
         self.startedAt = startedAt
         self.clearedAt = clearedAt
+        recent = Array(savedDoubaoReplies.map(\.activity).filter {
+            $0.status.isAfter(clearedAt) && (0...1800).contains(startedAt.timeIntervalSince($0.status.lastActivity))
+        }.sorted { $0.status.lastActivity > $1.status.lastActivity }.prefix(32))
+    }
+
+    var savedDoubaoReplies: [DoubaoReply] {
+        recent.compactMap(\.status.doubaoReply)
     }
 
     mutating func clear(at time: Date) {
@@ -122,7 +160,10 @@ struct ActivityHistory {
         var notices: [AgentActivity] = []
         for activity in visible {
             let status = activity.status
-            if status.state.isTerminal {
+            if status.doubaoReply != nil {
+                recent.removeAll { $0.id == activity.id && $0.status.doubaoReply != nil }
+                recent.append(activity)
+            } else if status.state.isTerminal {
                 let seen = recent.contains {
                     $0.id == activity.id && $0.status.state == status.state &&
                     $0.status.lastActivity == status.lastActivity
@@ -183,6 +224,7 @@ final class AgentWatcher {
         let queue = DispatchQueue(label: "local.huayao.agent", qos: .utility)
         let refresh: (Date?) -> [AgentStatus]
         var inFlight = false
+        var lastPoll: TimeInterval = -.infinity
 
         init(_ refresh: @escaping (Date?) -> [AgentStatus]) { self.refresh = refresh }
     }
@@ -210,12 +252,14 @@ final class AgentWatcher {
             stop()
             return
         }
-        if timer == nil {
-            let timer = Timer(timeInterval: 1.5, repeats: true) { [weak self] _ in self?.tick() }
+        let timerInterval: TimeInterval = platforms.contains(.doubao) ? 0.5 : 1.5
+        if timer?.timeInterval != timerInterval {
+            timer?.invalidate()
+            let timer = Timer(timeInterval: timerInterval, repeats: true) { [weak self] _ in self?.tick() }
             RunLoop.main.add(timer, forMode: .common)
             self.timer = timer
         }
-        tick()
+        tick(force: true)
     }
 
     func stop() {
@@ -225,9 +269,13 @@ final class AgentWatcher {
         statuses.removeAll()
     }
 
-    private func tick() {
+    private func tick(force: Bool = false) {
         let cutoff = activityClearedAt
+        let now = ProcessInfo.processInfo.systemUptime
         for (platform, reader) in readers where !reader.inFlight {
+            let interval: TimeInterval = platform == .doubao ? 0.5 : 1.5
+            guard force || now - reader.lastPoll >= interval - 0.01 else { continue }
+            reader.lastPoll = now
             reader.inFlight = true
             reader.queue.async { [weak self] in
                 let status = reader.refresh(cutoff)
@@ -246,6 +294,10 @@ final class AgentWatcher {
     private func makeReader(for platform: AgentPlatform) -> Reader {
         let home = FileManager.default.homeDirectoryForCurrentUser
         let env = ProcessInfo.processInfo.environment
+        if let provider = platform.chatProvider {
+            let reader = ChatActivityReader(provider: provider)
+            return Reader { cutoff in reader.refresh(after: cutoff) }
+        }
         switch platform {
         case .codex:
             let root = env["CODEX_HOME"].flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
@@ -266,9 +318,8 @@ final class AgentWatcher {
         case .antigravity:
             let reader = AntigravityBridge(home: home)
             return Reader { _ in reader.refresh() }
-        case .doubao:
-            let reader = DoubaoReader()
-            return Reader { _ in [reader.refresh()] }
+        case .doubao, .deepSeekWeb, .chatGPTWeb, .geminiWeb:
+            preconditionFailure("Chat platforms are handled before the other readers.")
         }
     }
 }

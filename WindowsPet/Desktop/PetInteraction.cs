@@ -37,6 +37,8 @@ internal sealed partial class PetWindow
     private readonly Dictionary<BubbleEvent, BitmapImage> customBubblePictures = new();
     private string? shownPose;
     private PetPhase? animatedPhase;
+    private PetPhase? manualPosePhase;
+    private PetPhase CurrentPhase => IsTaskCleared(current) ? PetPhase.Idle : current.Phase;
 
     private void InitializeInteraction()
     {
@@ -65,7 +67,9 @@ internal sealed partial class PetWindow
 
     private void OpenInteractionSettings()
     {
+        var followedState = prefs.StatePoses;
         if (new PetInteractionSettings(this, prefs).ShowDialog() != true) return;
+        if (followedState != prefs.StatePoses) manualPosePhase = null;
         LoadBubblePictures();
         ArrangeBubbleContents();
         tapBubbleIndex = 0;
@@ -103,9 +107,11 @@ internal sealed partial class PetWindow
     private void ApplyStage()
     {
         var mode = ActiveMode;
-        var phase = IsTaskCleared(current) ? PetPhase.Idle : current.Phase;
+        var phase = CurrentPhase;
+        if (manualPosePhase != phase) manualPosePhase = null;
         if (balanceLow && (phase is PetPhase.Idle or PetPhase.Offline)) phase = PetPhase.Error;
-        var pose = prefs.StatePoses ? StagePoses[mode.Id].GetValueOrDefault(phase) ?? Selected(mode) : Selected(mode);
+        var feedbackPose = prefs.StatePoses && manualPosePhase is null ? StagePoses[mode.Id].GetValueOrDefault(phase) : null;
+        var pose = feedbackPose ?? Selected(mode);
         if (shownPose != pose)
         {
             if (!sprites.TryGetValue(pose, out var sprite))

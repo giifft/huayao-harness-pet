@@ -353,7 +353,7 @@
     },
     "sheng_01.png": {
       "catalog_id": "01/S01",
-      "sha256": "41b53d2f04e24544736434450aa7b94722e930ce4fd1c914f607a304334a6ca1",
+      "sha256": "6dc2a370c6541dbd69bfda49fae0dd036691e428265ed35ff067b9f3d1d3d9a9",
       "visible_bounds_px": [
         612,
         686,
@@ -363,7 +363,7 @@
     },
     "sheng_02.png": {
       "catalog_id": "01/S02",
-      "sha256": "7b64b7542acaa6762f4032ebcebdca568d969b70d08610266bfe639ddc31552a",
+      "sha256": "e878b1f5f791ca81ce3a6e8d635e522a81fff13bc42d75a05652832a1b782ece",
       "visible_bounds_px": [
         520,
         786,

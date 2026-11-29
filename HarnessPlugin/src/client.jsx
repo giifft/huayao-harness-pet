@@ -156,7 +156,10 @@ function Pet({ useSessions, useSessionStatus, sessionBinding }) {
   const poseList = portraits[prefs.mode]
   const selectedPose = poseList.find(item => item.id === prefs.selected[prefs.mode]) ?? poseList[0]
   const intent = state === 'working' && activity.intent ? activity.intent : state
-  const linkedPose = prefs.statusPoses && stagePoses[prefs.mode][intent]
+  const [manualPose, setManualPose] = useState(null)
+  const showsManualPose = manualPose !== null && manualPose.sessionId === sessionId && manualPose.intent === intent
+  if (manualPose && !showsManualPose) setManualPose(null)
+  const linkedPose = prefs.statusPoses && !showsManualPose && stagePoses[prefs.mode][intent]
   const pose = (linkedPose && poseList.find(item => item.id === linkedPose)) || selectedPose
   const detail = state === 'working' ? activity.tool : ''
   const status = detail ? `${labels[state]} · ${detail}` : labels[state]
@@ -237,6 +240,11 @@ function Pet({ useSessions, useSessionStatus, sessionBinding }) {
 
   function setPreference(key, value) {
     setPrefs(previous => ({ ...previous, [key]: value }))
+  }
+
+  function choosePortrait() {
+    setManualPose({ sessionId, intent })
+    setSpeech('')
   }
 
   function tell(line) {
@@ -406,10 +414,13 @@ function Pet({ useSessions, useSessionStatus, sessionBinding }) {
                 ))}
               </div>
               {panel === 'portrait' && <PortraitPicker mode={prefs.mode} selected={selectedPose.id}
-                selectMode={mode => { setPreference('mode', mode); setSpeech('') }}
+                selectMode={mode => {
+                  setPreference('mode', mode)
+                  choosePortrait()
+                }}
                 selectPose={id => {
                   setPrefs(previous => ({ ...previous, selected: { ...previous.selected, [previous.mode]: id } }))
-                  setSpeech('')
+                  choosePortrait()
                   setPanel(null)
                 }} />}
               {panel === 'companion' && <CompanionPanel progress={progress} interact={interact} poses={allPoses} />}
@@ -422,6 +433,7 @@ function Pet({ useSessions, useSessionStatus, sessionBinding }) {
                     <label className="huayao-desktop__toggle" key={id}>
                       <input type="checkbox" checked={prefs[id]} onChange={event => {
                         setPreference(id, event.target.checked)
+                        if (id === 'statusPoses') setManualPose(null)
                         if (id === 'roam' && !event.target.checked) setTemporaryPosition(null)
                       }} /> {name}
                     </label>

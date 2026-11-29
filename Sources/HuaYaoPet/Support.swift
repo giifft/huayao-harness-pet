@@ -105,13 +105,27 @@ enum Prefs {
         set { d.set(newValue, forKey: "autoChat") }
     }
 
+    static var recentDoubaoReplies: [DoubaoReply] {
+        get {
+            guard let data = d.data(forKey: "recentDoubaoReplies") else { return [] }
+            return (try? JSONDecoder().decode([DoubaoReply].self, from: data)) ?? []
+        }
+        set {
+            if newValue.isEmpty {
+                d.removeObject(forKey: "recentDoubaoReplies")
+            } else if let data = try? JSONEncoder().encode(newValue) {
+                d.set(data, forKey: "recentDoubaoReplies")
+            }
+        }
+    }
+
     static var activityClearedAt: Date? {
         get { d.object(forKey: "activityClearedAt") as? Date }
         set { d.set(newValue, forKey: "activityClearedAt") }
     }
 
     static var standardLinkedPlatforms: Set<AgentPlatform> {
-        Set(AgentPlatform.allCases).subtracting([.doubao])
+        Set(AgentPlatform.allCases.filter { !$0.usesChatAccessibility })
     }
 
     static var linkedPlatforms: Set<AgentPlatform> {

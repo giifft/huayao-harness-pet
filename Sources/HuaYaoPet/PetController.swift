@@ -28,9 +28,12 @@ final class PetController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var linkItem: NSMenuItem!
     private let taskMenu = NSMenu(title: "项目与任务")
     private var taskItem: NSMenuItem!
-    private var activityHistory = ActivityHistory(clearedAt: Prefs.activityClearedAt)
+    private var activityHistory = ActivityHistory(clearedAt: Prefs.activityClearedAt,
+        savedDoubaoReplies: Prefs.recentDoubaoReplies)
     private var currentTasks: [AgentActivity] = []
     private var platformItems: [AgentPlatform: NSMenuItem] = [:]
+    private let chatPermissionItem = NSMenuItem(title: "授权辅助功能…",
+        action: #selector(requestChatAccessibility), keyEquivalent: "")
     private let poseMenu = NSMenu(title: "选择立绘")
     private var modeMenuItems: [PetMode: NSMenuItem] = [:]
     private var mode: PetMode = .duo
@@ -163,6 +166,9 @@ final class PetController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             platformItems[platform] = item
             linkMenu.addItem(item)
         }
+        chatPermissionItem.target = self
+        chatPermissionItem.isHidden = true
+        linkMenu.addItem(chatPermissionItem)
         linkMenu.addItem(.separator())
         let setup = NSMenuItem(title: "配置 TRAE 联动…", action: #selector(configureTrae), keyEquivalent: "")
         setup.target = self
@@ -416,20 +422,34 @@ final class PetController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             (statuses[platform] ?? []).map { AgentActivity(platform: platform, status: $0) }
         }.filter { $0.status.state != .offline }
         let cutoff = activityHistory.clearedAt
-        let activities = observed.filter { $0.status.isAfter(cutoff) }.sorted(by: AgentActivity.prioritized)
+        let live = observed.filter { $0.status.doubaoReply == nil }
+        let activities = live.filter { $0.status.isAfter(cutoff) }.sorted(by: AgentActivity.prioritized)
+        let savedReplies = activityHistory.savedDoubaoReplies
         let notices = activityHistory.update(observed)
-        let connected = Set(observed.map(\.platform)).count
+        let updatedReplies = activityHistory.savedDoubaoReplies
+        if updatedReplies != savedReplies { Prefs.recentDoubaoReplies = updatedReplies }
+        let connected = Set(live.map(\.platform)).count
         for platform in AgentPlatform.allCases {
             let item = platformItems[platform]
             let source = statuses[platform]
             let status = source.flatMap { values in
-                preferredStatus(values.filter { $0.state == .offline || $0.isAfter(cutoff) })
+                preferredStatus(values.filter {
+                    $0.doubaoReply == nil &&
+                        ($0.state == .offline || $0.isAfter(cutoff) || (platform.usesChatAccessibility && $0.state == .idle))
+                })
             }
-            let text = status.map { $0.state == .offline ? $0.detailLine : $0.state.title }
+            let text = status.map {
+                if $0.state == .offline { return $0.detailLine }
+                if platform.usesChatAccessibility && $0.state == .working { return $0.toolDetail }
+                return $0.state.title
+            }
                 ?? (source == nil ? "已关闭" : "等待新任务活动")
             item?.title = "\(platform.name) · \(text)"
             item?.state = platforms.contains(platform) ? .on : .off
             item?.toolTip = status?.detailLine
+        }
+        chatPermissionItem.isHidden = !platforms.contains { platform in
+            platform.usesChatAccessibility && statuses[platform]?.first?.connectionMessage == ChatActivityReader.permissionMessage
         }
         linkMenu.items.last?.title = platforms.isEmpty ? "开启常规联动" : "关闭全部联动"
 
@@ -439,7 +459,9 @@ final class PetController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let activeCounts = [running > 0 ? "\(running) 项进行中" : nil, waiting > 0 ? "\(waiting) 项待确认" : nil]
             .compactMap { $0 }.joined(separator: " · ")
         let summary: String
-        if !activeCounts.isEmpty {
+        if let selected, selected.platform.usesChatAccessibility && running == 1 && waiting == 0 {
+            summary = "\(selected.platform.name) · 正在回话"
+        } else if !activeCounts.isEmpty {
             summary = activeCounts
         } else if let selected {
             summary = "\(selected.platform.name) · \(selected.status.state.title)"
@@ -455,8 +477,7 @@ final class PetController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             ? selected?.status ?? AgentStatus(state: connected > 0 ? .idle : .offline)
             : AgentStatus(state: selected?.status.state ?? .idle)
         statusPill.update(pillStatus, summary: summary)
-        scene.activity = selected?.status.state ?? .idle
-        updateFeedbackPose()
+        updateFeedbackPose(activity: selected?.status.state ?? .idle)
         for notice in notices where notice.status.state == .waiting {
             playPetSound(waitEvent(for: notice.status) == .question ? .question : .approval)
         }
@@ -486,12 +507,13 @@ final class PetController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             for item in items {
                 let status = item.status
                 let display = item.displayName
-                let suffix = duplicates[display] != nil ? status.sessionID.map { " (\($0.prefix(8)))" } ?? "" : ""
-                let name = "\(status.state.title) · \(display)\(suffix)"
+                let suffix = status.doubaoReply == nil && duplicates[display] != nil
+                    ? status.sessionID.map { " (\($0.prefix(8)))" } ?? "" : ""
+                let name = "\(status.doubaoReply?.label ?? status.state.title) · \(display)\(suffix)"
                 let detail = status.state == .working && !status.detailLine.isEmpty ? " · \(status.detailLine)" : ""
                 let row = taskMenu.addItem(withTitle: name + detail, action: nil, keyEquivalent: "")
                 let time = status.lastActivity == .distantPast ? "" : status.lastActivity.formatted(date: .omitted, time: .shortened)
-                row.toolTip = [status.detailLine, time].filter { !$0.isEmpty }.joined(separator: " · ")
+                row.toolTip = [status.doubaoReply?.label ?? status.detailLine, time].filter { !$0.isEmpty }.joined(separator: " · ")
             }
         }
         if taskMenu.items.isEmpty {
@@ -509,6 +531,7 @@ final class PetController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func clearTaskStatus() {
         let now = Date()
         Prefs.activityClearedAt = now
+        Prefs.recentDoubaoReplies = []
         activityHistory.clear(at: now)
         watcher.activityClearedAt = now
         director.clearTaskDialogue()
@@ -543,7 +566,7 @@ final class PetController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         Prefs.mode = newMode
         director.mode = newMode
 
-        scene.pose = Assets.shared.selectedPose(for: mode)
+        scene.showManualPose(Assets.shared.selectedPose(for: mode))
         tapLineIndex = 0
         updateFeedbackPose()
         relayout()
@@ -577,13 +600,13 @@ final class PetController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func showRandomPose() {
-        let otherPoses = Assets.shared.poses(for: mode).filter { $0.id != scene.pose?.id }
+        let otherPoses = Assets.shared.poses(for: mode).filter { $0.id != scene.renderedPose?.id }
         guard let pose = otherPoses.randomElement() else { return }
         setPose(pose)
     }
 
     private func setPose(_ pose: PetPose) {
-        scene.pose = pose
+        scene.showManualPose(pose)
         Prefs.setPoseID(pose.id, for: mode)
         relayout()
         for item in poseMenu.items {
@@ -609,7 +632,7 @@ final class PetController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let platform = cases[sender.tag]
         var platforms = Prefs.linkedPlatforms
         if platforms.remove(platform) == nil {
-            if platform == .doubao && !confirmDoubaoLink() { return }
+            if platform.usesChatAccessibility && !confirmChatLink(platform) { return }
             platforms.insert(platform)
         }
         setLinkedPlatforms(platforms)
@@ -707,14 +730,38 @@ final class PetController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         alert.runModal()
     }
 
-    private func confirmDoubaoLink() -> Bool {
+    private func confirmChatLink(_ platform: AgentPlatform) -> Bool {
         let alert = NSAlert()
-        alert.messageText = "开启豆包联动"
-        alert.informativeText = "桌宠需要 macOS 辅助功能权限。豆包在前台时，桌宠会读取当前普通对话的可访问文本，在本机内存中比较变化来判断是否正在回复。你可以随时关闭联动，并在系统设置中撤销权限。"
+        guard let source = platform.chatProvider?.site else { return false }
+        alert.messageText = "开启\(platform.name)联动"
+        alert.informativeText = "桌宠需要 macOS 辅助功能权限。\(source) 的对话在前台时，桌宠会检查回复控件和对话内容变化。对话文字仅在本机内存中用于比较。你可以随时关闭联动，并在系统设置中撤销权限。"
         alert.addButton(withTitle: "开启联动")
         alert.addButton(withTitle: "取消")
         NSApp.activate(ignoringOtherApps: true)
-        return alert.runModal() == .alertFirstButtonReturn
+        guard alert.runModal() == .alertFirstButtonReturn else { return false }
+        ChatActivityReader.requestAccessibility()
+        return true
+    }
+
+    @objc private func requestChatAccessibility() {
+        guard !ChatActivityReader.requestAccessibility() else { return }
+        let alert = NSAlert()
+        alert.messageText = "为当前版本授权辅助功能"
+        alert.informativeText = "在「系统设置 → 隐私与安全性 → 辅助功能」开启花妖桌宠。如果开关已开启而桌宠仍提示授权，请用减号移除旧条目，再用加号选中当前运行的花妖桌宠。"
+        alert.addButton(withTitle: "打开系统设置")
+        alert.addButton(withTitle: "在访达中显示当前应用")
+        alert.addButton(withTitle: "关闭")
+        NSApp.activate(ignoringOtherApps: true)
+        switch alert.runModal() {
+        case .alertFirstButtonReturn:
+            if let settings = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+                NSWorkspace.shared.open(settings)
+            }
+        case .alertSecondButtonReturn:
+            NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+        default:
+            break
+        }
     }
 
     private func sayInCurrentMode(_ text: String, preferred: Speaker) {
@@ -821,7 +868,7 @@ extension PetController {
         interaction.statusPoses.toggle()
         interaction.save()
         item.state = interaction.statusPoses ? .on : .off
-        updateFeedbackPose()
+        updateFeedbackPose(resume: true)
     }
 
     @MainActor @objc private func editBubble(_ item: NSMenuItem) {
@@ -863,11 +910,13 @@ extension PetController {
         say(mode == .sheng ? .sheng : .hua, text, image: image, duration: Double(settings.duration(for: .tap)), link: link)
     }
 
-    private func updateFeedbackPose() {
-        let previous = scene.feedbackPose?.id
+    private func updateFeedbackPose(activity: AgentState? = nil, resume: Bool = false) {
+        let previous = scene.renderedPose?.id
         defer {
-            if previous != scene.feedbackPose?.id { layoutOverlays() }
+            if previous != scene.renderedPose?.id { layoutOverlays() }
         }
+        if let activity { scene.activity = activity }
+        if resume { scene.resumeStatusPoses() }
         guard interaction.statusPoses else {
             if scene.feedbackPose != nil { scene.feedbackPose = nil }
             return

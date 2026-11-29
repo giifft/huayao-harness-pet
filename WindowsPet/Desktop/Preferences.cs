@@ -20,6 +20,9 @@ internal sealed class Preferences
     public bool TraeLink { get; set; }
     public bool AntigravityLink { get; set; }
     public bool DoubaoLink { get; set; }
+    public bool DeepSeekWebLink { get; set; }
+    public bool ChatGPTWebLink { get; set; }
+    public bool GeminiWebLink { get; set; }
     public bool Top { get; set; } = true;
     public double Zoom { get; set; } = 1;
     public double? Left { get; set; }
@@ -27,6 +30,7 @@ internal sealed class Preferences
     public int? ScreenPixelLeft { get; set; }
     public int? ScreenPixelTop { get; set; }
     public long TasksClearedAt { get; set; }
+    public List<DoubaoReply> RecentDoubaoReplies { get; set; } = new();
     public EdgeSettings Edges { get; set; } = new();
     public bool StatePoses { get; set; } = true;
     public Dictionary<PetCue, CueSettings> Cues { get; set; } = new();
@@ -43,6 +47,7 @@ internal sealed class Preferences
         {
             var prefs = JsonSerializer.Deserialize<Preferences>(File.ReadAllText(SettingsFile)) ?? new Preferences();
             prefs.Poses ??= new();
+            prefs.RecentDoubaoReplies ??= new();
             prefs.Edges ??= new();
             prefs.Cues ??= new();
             prefs.Bubbles ??= new();

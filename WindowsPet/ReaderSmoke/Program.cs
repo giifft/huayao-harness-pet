@@ -2,6 +2,27 @@ using System.Text.Json;
 using HuaYaoPet;
 using ZstdSharp;
 
+var auditTime = DateTimeOffset.FromUnixTimeSeconds(10_000);
+var doubaoHistory = new DoubaoReplyTracker();
+DoubaoReply? ObserveDoubao(string session, int second, bool changed = false, bool replying = false, bool wasReplying = false) =>
+    doubaoHistory.Observe(session, true, replying, wasReplying, changed, auditTime.AddSeconds(second), 0);
+var observedReply = ObserveDoubao("chat", 1, changed: true);
+if (observedReply is not { Ended: false } || ObserveDoubao("chat", 6) is not null ||
+    ObserveDoubao("chat", 9, changed: true) is not null)
+    throw new Exception("A silent gap duplicated or incorrectly confirmed a Doubao reply.");
+doubaoHistory.ResetObservation();
+if (ObserveDoubao("chat", 16, changed: true) is not null)
+    throw new Exception("Returning to a conversation duplicated its history.");
+_ = ObserveDoubao("chat", 17, replying: true);
+if (ObserveDoubao("chat", 18, wasReplying: true) is not null || ObserveDoubao("chat", 19, changed: true) is not null)
+    throw new Exception("An unsettled reply was recorded as ended.");
+var confirmed = ObserveDoubao("chat", 21);
+if (confirmed is not { Ended: true } || confirmed.Id != observedReply.Id)
+    throw new Exception("A confirmed end did not update the existing history row.");
+if (ObserveDoubao("chat", 22, replying: true) is not { Ended: false } next || next.Id == confirmed.Id)
+    throw new Exception("A separate observed reply reused an already-ended history row.");
+Console.WriteLine("PASS Doubao pause, focus change, and confirmed history deduplication");
+
 var root = Path.Combine(Path.GetTempPath(), $"huayao-reader-{Guid.NewGuid()}");
 var main = Path.Combine(root, "workspace", "main", "session.v4.jsonl.zstd");
 var child = Path.Combine(root, "workspace", "child", "session.v4.jsonl.zstd");

@@ -36,9 +36,9 @@ internal static class Program
 
         var modes = new[]
         {
-            (Title: "双人", Prefix: "duo_D", Working: "duo_D10", Count: 21),
-            (Title: "花旦单人", Prefix: "hua_H", Working: "hua_H04", Count: 13),
-            (Title: "小生单人", Prefix: "sheng_", Working: "sheng_03", Count: 4)
+            (Title: "双人", Prefix: "duo_D", Working: "duo_D10", Waiting: "duo_D11", Count: 21),
+            (Title: "花旦单人", Prefix: "hua_H", Working: "hua_H04", Waiting: "hua_H09", Count: 13),
+            (Title: "小生单人", Prefix: "sheng_", Working: "sheng_03", Waiting: "sheng_04", Count: 4)
         };
 
         Rect Measure(string expectedFile)
@@ -91,6 +91,12 @@ internal static class Program
                     current.SetValue(pet, new PetStatus(PetPhase.Working, ""));
                     apply.Invoke(pet, null);
                     Verify(mode.Working);
+                    Click(poses[0]);
+                    apply.Invoke(pet, null);
+                    Verify($"{mode.Prefix}01");
+                    current.SetValue(pet, new PetStatus(PetPhase.Waiting, ""));
+                    apply.Invoke(pet, null);
+                    Verify(mode.Waiting);
                 }
             }
         }
