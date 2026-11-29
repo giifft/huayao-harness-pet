@@ -18,7 +18,7 @@
 | **Windows 独立版 v1.1.8** | 系统桌面 | Windows 10 22H2 或 Windows 11，x64 | [Windows ZIP][windows] |
 | **DeepSeek Harness 插件 v1.2.5** | 窗口内 | 支持第三方插件的 DeepSeek Harness 0.2.2 系列桌面版，macOS 和 Windows 共用一包 | [下载 TGZ][harness] |
 
-[GitHub 发布页][release] · [夸克网盘下载][quark] · [PDF 用户手册与 38 款图鉴][guide] · [macOS 演示视频][demo] · [SHA-256 校验文件][checksums]
+[GitHub 最新发布][latest-release] · [夸克网盘项目文件夹][quark] · [最新版 PDF 用户手册与图鉴][guide] · [macOS 演示视频][demo] · [SHA-256 校验文件][checksums]
 
 ### macOS
 
@@ -123,7 +123,8 @@ macOS 回归测试运行 `bash Scripts/test-macos.sh`，另需 `zstd` 和 Pillow
 [macos]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.9/huayao-desktop-macos-arm64.zip
 [windows]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.9/huayao-desktop-windows-x64.zip
 [harness]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.9/huayao-harness-pet-1.2.5.tgz
-[guide]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.9/huayao-guide-v1.3.9.pdf
+[guide]: https://github.com/giifft/huayao-harness-pet/releases/latest/download/huayao-guide.pdf
 [demo]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.9/huayao-demo-v1.3.9.mp4
 [checksums]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.9/SHA256SUMS.txt
-[quark]: https://pan.quark.cn/s/03972f7fa297
+[quark]: https://pan.quark.cn/s/410d36a347e7
+[latest-release]: https://github.com/giifft/huayao-harness-pet/releases/latest
