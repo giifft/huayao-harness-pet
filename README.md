@@ -14,11 +14,11 @@
 
 | 选择 | 显示位置 | 环境要求 | 下载 |
 | --- | --- | --- | --- |
-| **macOS 独立版 v1.3.4** | 系统桌面 | Apple 芯片，macOS 13 或更新 | [macOS ZIP][macos] |
-| **Windows 独立版 v1.1.3** | 系统桌面 | Windows 10 22H2 或 Windows 11，x64 | [Windows ZIP][windows] |
-| **DeepSeek Harness 插件 v1.2.3** | 窗口内 | 支持第三方插件的 DeepSeek Harness 0.2.2 系列桌面版，macOS 和 Windows 共用一包 | [下载 TGZ][harness] |
+| **macOS 独立版 v1.3.9** | 系统桌面 | Apple 芯片，macOS 13 或更新 | [macOS ZIP][macos] |
+| **Windows 独立版 v1.1.8** | 系统桌面 | Windows 10 22H2 或 Windows 11，x64 | [Windows ZIP][windows] |
+| **DeepSeek Harness 插件 v1.2.5** | 窗口内 | 支持第三方插件的 DeepSeek Harness 0.2.2 系列桌面版，macOS 和 Windows 共用一包 | [下载 TGZ][harness] |
 
-[GitHub 发布页][release] · [夸克网盘下载][quark] · [PDF 使用指南与 38 款图鉴][guide] · [macOS 演示视频][demo] · [SHA-256 校验文件][checksums]
+[GitHub 发布页][release] · [夸克网盘下载][quark] · [PDF 用户手册与 38 款图鉴][guide] · [macOS 演示视频][demo] · [SHA-256 校验文件][checksums]
 
 ### macOS
 
@@ -27,7 +27,7 @@
 
 安装包未做 Apple 公证。如果首次启动被拦截，确认文件来自本项目发布页，然后在「系统设置 → 隐私与安全性」中为该应用选择「仍要打开」。
 
-升级时先从菜单退出旧桌宠，再解压并替换应用。如果新桌宠提示授权、系统「辅助功能」里的开关已经打开，用减号移除旧的「花妖桌宠」条目，再用加号添加刚安装的应用并打开开关。
+升级时先从菜单退出旧桌宠，再解压并替换应用。如果新桌宠提示授权、系统「辅助功能」里的开关已经打开，用减号移除旧的「花妖桌宠」条目，再用加号添加刚安装的应用并打开开关。如果授权提示仍在，退出并重新打开当前版本。
 
 ### Windows
 
@@ -58,19 +58,19 @@
 - **独立版桌面设置**。拖动人物移动位置，用菜单调大小、置顶、隐藏和唤回。可设置四边吸附距离，单人造型可在贴左时镜像。支持按事件设置音效、音量和气泡文案，可给气泡配图。
 - **DeepSeek Harness 窗口内的花台**。在「陪伴」里奉茶、签到、查看成就、玩「辨花影」。可拖动桌宠并记住位置。设置中可隐藏桌宠、恢复到右下角，或导出与导入本地 JSON 存档。
 
-v1.3.4 统一使用 DeepSeek Harness 全称。发布视频和 PDF 图鉴包含 H04「白衣·展袖舒身」及其他造型。[v1.3.4 发布说明][release]
+v1.3.9 修复立绘切换，加入网页联动和豆包最近结果。安装指南与图鉴包含 38 款造型，H04「白衣·展袖舒身」沿用指定手型。[v1.3.9 发布说明][release]
 
 ## AI 联动与用量
 
 | 版本 | 会话与任务 |
 | --- | --- |
-| **macOS 独立版** | 在「项目与任务」查看 DeepSeek Harness、Codex、WorkBuddy、TRAE、Google Antigravity 和豆包的状态。 |
-| **Windows 独立版** | 在「项目与任务」查看 DeepSeek Harness、Codex 和 WorkBuddy。另有 TRAE、Google Antigravity 和豆包接入入口，实际效果取决于相应 Windows 客户端。 |
+| **macOS 独立版** | 在「项目与任务」查看 DeepSeek Harness、Codex、WorkBuddy、TRAE、Google Antigravity、豆包客户端与网页，以及 DeepSeek、ChatGPT 和 Gemini 网页状态。 |
+| **Windows 独立版** | 在「项目与任务」查看 DeepSeek Harness、Codex 和 WorkBuddy。TRAE、Google Antigravity 和豆包客户端也有联动入口。豆包、DeepSeek、ChatGPT 和 Gemini 的网页版在 Windows 上为预览功能。 |
 | **DeepSeek Harness 插件** | 跟随当前会话，显示思考、工作、等待确认及完成等状态。请在会话界面处理审批。 |
 
 - **状态换姿**。可让桌宠在工作、等待回答或需要授权等状态下临时换姿。独立版可查看最近任务结果，也可清空桌宠里的任务状态。
 - **联动设置**。独立版读取本地 DeepSeek Harness、Codex、WorkBuddy 状态，可按平台关闭。TRAE 和 Antigravity 需要在「AI 联动」菜单配置 Hooks，也可从该菜单移除。移动 macOS 应用后，需要重新配置 Antigravity Hooks。[Google Antigravity Hooks 文档](https://antigravity.google/docs/hooks)
-- **macOS 豆包联动**。默认关闭，需要在「AI 联动」中开启，并在「系统设置 → 隐私与安全性 → 辅助功能」授权。桌宠仅在豆包位于前台时读取普通对话的可访问文本，文本仅在本地内存中用于判断回复是否仍在更新。
+- **网页与豆包联动**。在菜单开启豆包、DeepSeek 网页、ChatGPT 网页或 Gemini 网页后，保持普通对话在前台。macOS 需要授权辅助功能。对话文本只在内存中比较。豆包最近结果保存时间、来源、事件编号与结束判断，保留 30 分钟，可从任务菜单清空。
 - **用量与余额**。独立版菜单的「用量与余额…」包含 DeepSeek Harness 用量估算、每轮费用、每日预算和峰谷价倒计时。输入 DeepSeek API 密钥后，可查看官方余额和观测账本。密钥分别保存在 macOS 钥匙串或 Windows 凭据管理器。用量按本地日志与对应时段的公开单价估算，余额账本只统计实际观测到的区间。[DeepSeek 计费说明](https://api-docs.deepseek.com/zh-cn/quick_start/pricing)
 
 ## 关于越剧《花妖》
@@ -119,11 +119,11 @@ macOS 回归测试运行 `bash Scripts/test-macos.sh`，另需 `zstd` 和 Pillow
 
 本桌宠为越剧《花妖》饭制作品。本案立绘与人物形象不对外授权，禁止商用，仅作越剧《花妖》宣传之用，无商业用途。二创产生的一切衍生权益归越剧《花妖》出品人李旭丹女士所有。[立绘使用声明](NOTICE-ARTWORK.zh-CN.txt)
 
-[release]: https://github.com/giifft/huayao-harness-pet/releases/tag/v1.3.4
-[macos]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.4/huayao-desktop-macos-arm64.zip
-[windows]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.4/huayao-desktop-windows-x64.zip
-[harness]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.4/huayao-harness-pet-1.2.3.tgz
-[guide]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.4/huayao-guide-v1.3.4.pdf
-[demo]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.4/huayao-demo-v1.3.4.mp4
-[checksums]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.4/SHA256SUMS.txt
-[quark]: https://pan.quark.cn/s/e1e897e7bcef
+[release]: https://github.com/giifft/huayao-harness-pet/releases/tag/v1.3.9
+[macos]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.9/huayao-desktop-macos-arm64.zip
+[windows]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.9/huayao-desktop-windows-x64.zip
+[harness]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.9/huayao-harness-pet-1.2.5.tgz
+[guide]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.9/huayao-guide-v1.3.9.pdf
+[demo]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.9/huayao-demo-v1.3.9.mp4
+[checksums]: https://github.com/giifft/huayao-harness-pet/releases/download/v1.3.9/SHA256SUMS.txt
+[quark]: https://pan.quark.cn/s/03972f7fa297

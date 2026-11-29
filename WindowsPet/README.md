@@ -6,7 +6,8 @@
 - 点击人物看台词，拖动人物可移动位置。右键「交互设置…」可配置四边吸附、单人贴左镜像、状态换姿、分事件音量和自定义气泡。任务栏通知区域里的花妖图标用于重新显示、打开任务和用量面板或退出。
 - DeepSeek Harness 联动读取 `DSH_HOME\sessions`，未设置 `DSH_HOME` 时读取 `%USERPROFILE%\.dsh\sessions`。支持 v3/v4 压缩会话。Codex 与 WorkBuddy 的本地任务也可在「项目与任务」查看，操作仍在相应应用中完成。
 - 「用量与余额…」显示 DeepSeek Harness 用量估算、DeepSeek 余额和峰谷价时段。查询余额时需自行填入 DeepSeek API 密钥，密钥由 Windows 凭据管理器保存。
-- TRAE 和 Antigravity 通过菜单配置或移除 Hooks，豆包联动需单独开启。这些接入已经编译，实际效果取决于安装的 Windows 客户端版本与可访问接口。
+- TRAE 和 Antigravity 通过菜单配置或移除 Hooks。豆包客户端联动需从菜单单独开启。
+- **Windows 网页联动（预览）**。豆包、DeepSeek、ChatGPT 和 Gemini 的网页版使用前台对话信号，实际表现取决于浏览器和页面。Windows 1.1.8 已通过启动、立绘与三档缩放测试。真实账号下的网页联动仍待实机验收。
 
 ## 构建
 
